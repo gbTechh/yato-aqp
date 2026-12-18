@@ -8,13 +8,7 @@
   <div class="max-w-7xl mx-auto relative z-10">
     <!-- Header de sección -->
     <div class="text-center mb-12 hd:mb-16">
-      <span class="inline-block text-sm font-semibold text-gray-600 uppercase tracking-wider mb-3">
-        Conocimiento Especializado
-      </span>
-      <h2 class="text-2xl hd:text-3xl font-bold text-gray-900 mb-4">
-        <?= esc_html($blog["titulo"]); ?>
-      </h2>
-      <div class="w-16 h-1 bg-gradient-to-r from-bg-primary/50 to-bg-primary rounded-full mx-auto mb-6"></div>
+      <?php get_template_part('template-parts/section-title', null, array('title' => $blog['titulo'], 'subtitle' => 'Conocimiento especializado', 'class' => 'mb-6')); ?>
 
       <?php if ($blog["texto"]): ?>
         <div class="max-w-2xl mx-auto">

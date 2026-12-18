@@ -81,7 +81,7 @@ $btn_nav = 'repuesto-nav absolute top-1/2 -translate-y-1/2 z-10 w-7 h-7 flex ite
                         <?php echo esc_html($etiqueta); ?>
                     </span>
                 <?php endif; ?>
-                <h3 class="text-base font-bold leading-snug text-green-700 group-hover:text-green-800 transition-colors line-clamp-2">
+                <h3 class="text-base font-bold leading-snug text-gray-900 group-hover:text-black transition-colors line-clamp-2">
                     <?php the_title(); ?>
                 </h3>
             </div>

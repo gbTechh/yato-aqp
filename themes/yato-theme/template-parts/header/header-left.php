@@ -66,7 +66,7 @@
     });
 
     // Cerrar menú mobile
-    document.getElementById('close-menu').addEventListener('click', functio n () {
+    document.getElementById('close-menu').addEventListener('click', function () {
         const mobileMenu = document.getElementById('mobile-menu');
         mobileMenu.classList.add('hidden'); // Ocultar menú mobile
     });
