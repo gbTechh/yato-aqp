@@ -40,3 +40,82 @@ document.addEventListener('DOMContentLoaded', function () {
 
 })
 
+/* YATO - ENCABEZADO INTELIGENTE */
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const header = document.querySelector('.main-header');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    if (!header) return;
+
+    header.classList.add('yato-smart-header');
+
+    let lastScroll = Math.max(0, window.scrollY);
+
+    function updateHeaderSize() {
+
+        header.style.setProperty(
+            '--yato-header-height',
+            header.offsetHeight + 'px'
+        );
+
+        const adminBar = document.getElementById('wpadminbar');
+
+        const offset = adminBar &&
+            getComputedStyle(adminBar).position === 'fixed'
+            ? adminBar.offsetHeight : 0;
+
+        header.style.setProperty(
+            '--yato-admin-offset',
+            offset + 'px'
+        );
+    }
+
+    updateHeaderSize();
+
+    window.addEventListener('resize', updateHeaderSize);
+
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(updateHeaderSize).observe(header);
+    }
+
+    window.addEventListener('scroll', function () {
+
+        const currentScroll = Math.max(0, window.scrollY);
+
+        const menuOpen = mobileMenu &&
+            getComputedStyle(mobileMenu).display !== 'none';
+
+        header.classList.toggle(
+            'yato-header-scrolled',
+            currentScroll > 50
+        );
+
+        if (currentScroll <= 12 || menuOpen) {
+
+            header.classList.remove('yato-header-hidden');
+            lastScroll = currentScroll;
+            return;
+        }
+
+        if (currentScroll > lastScroll + 6) {
+
+            // Bajando: ocultar encabezado
+            header.classList.add('yato-header-hidden');
+            lastScroll = currentScroll;
+
+        } else if (currentScroll < lastScroll - 6) {
+
+            // Subiendo: mostrar encabezado
+            header.classList.remove('yato-header-hidden');
+            lastScroll = currentScroll;
+        }
+
+    }, { passive: true });
+
+    header.addEventListener('focusin', function () {
+        header.classList.remove('yato-header-hidden');
+    });
+
+});

@@ -15,7 +15,28 @@ if (have_posts()):
     ?>
     <main class=" pb-20 hd:pb-32 relative">
       <section class="pt-0">
-        <?php get_template_part('template-parts/section-title', null, array('title' => 'Distribuidores de', 'subtitle' => 'Marcas internacionales', 'class' => 'py-10')); ?>
+<div class="yato-distributors-10b">
+
+    <h2 class="yato-10b-title">
+        Distribuidores de
+        <span class="yato-10b-aura">marcas internacionales</span>
+    </h2>
+
+    <div class="yato-10b-subtitle">
+
+        <span class="yato-10b-line"></span>
+        <span class="yato-10b-diamond"></span>
+
+        <span class="yato-10b-message">
+            Calidad mundial, confianza local.
+        </span>
+
+        <span class="yato-10b-diamond"></span>
+        <span class="yato-10b-line"></span>
+
+    </div>
+
+</div>
         <?php get_template_part('template-parts/marcas-slider'); ?>
       </section>
       <!--MOSTRAR VIDEO -->

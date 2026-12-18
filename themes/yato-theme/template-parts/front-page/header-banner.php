@@ -16,7 +16,7 @@
                 <div class="w-full max-w-[800px] flex flex-col h-full relative justify-end pb-28 hd:pb-32 gap-5 hd:gap-10">
                   <h1 class="text-white title-header"><?= $header_data['title'] ?></h1>
                   <p class="text-white paragraph mb-4"><?= $header_data['paragraph'] ?></p>
-                  <a class="paragraph-sm p-4 px-10 rounded-full bg-bg-primary transition-all hover:bg-bg-secondary text-white w-fit relative block font-medium no-underline" href="<?= $header_data['link'][0]->guid ?>">Ver nuestro catálogo</a>
+                  <a class="paragraph-sm p-4 px-10 rounded-full bg-bg-primary transition-all hover:bg-bg-secondary text-white w-fit relative block font-medium no-underline yato-hero-btn-08a" href="<?= esc_url(home_url('/catalogo/')) ?>">Ver nuestro catálogo</a>
                 </div>
               </div>
               <div class="top-0 left-0 w-full h-full absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
