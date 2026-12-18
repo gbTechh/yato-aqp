@@ -18,7 +18,7 @@ function yato_styles()
 
     wp_enqueue_style('style', get_stylesheet_uri(), array(), $style_version);
 
-    $swiper_needed = is_front_page();
+    $swiper_needed = is_front_page() || is_tax('categoria_producto');
     if ($swiper_needed) {
         wp_enqueue_style('swiper', 'https://cdn.jsdelivr.net/npm/swiper@8/swiper-bundle.min.css', array(), null);
         wp_enqueue_script('swiper', 'https://cdn.jsdelivr.net/npm/swiper@8/swiper-bundle.min.js', array(), null, true);
@@ -27,7 +27,7 @@ function yato_styles()
 
     $categories_slider_path = get_template_directory() . '/assets/js/categories-slider.js';
     $categories_slider_version = file_exists($categories_slider_path) ? (string) filemtime($categories_slider_path) : $theme_version;
-    if ($swiper_needed) {
+    if (is_front_page()) {
         wp_enqueue_script('categories-slider', get_template_directory_uri() . '/assets/js/categories-slider.js', array('swiper'), $categories_slider_version, true);
         wp_script_add_data('categories-slider', 'strategy', 'defer');
     }
@@ -97,6 +97,18 @@ function yato_styles()
         wp_enqueue_script('home');
         wp_enqueue_script('services-slider');
 
+    }
+
+    if (is_tax('categoria_producto')) {
+        $repuestos_js_path = get_template_directory() . '/assets/js/repuestos-cards.js';
+        wp_enqueue_script(
+            'repuestos-cards',
+            get_template_directory_uri() . '/assets/js/repuestos-cards.js',
+            array('swiper'),
+            file_exists($repuestos_js_path) ? (string) filemtime($repuestos_js_path) : $theme_version,
+            true
+        );
+        wp_script_add_data('repuestos-cards', 'strategy', 'defer');
     }
 
     if (is_page('eventos')) {

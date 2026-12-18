@@ -165,6 +165,9 @@ $category_image = get_field('imagen', 'categoria_producto_' . $current_category-
 
                 $query = new WP_Query($args);
 
+                // Página de repuestos: la categoría general "Repuestos" o cualquier subcategoría ("Repuestos para X")
+                $is_repuestos = ($current_category->slug === 'repuestos' || $current_category->parent !== 0);
+
                 if ($query->have_posts()) : ?>
                     <?php
                     // Obtener las subcategorías de la categoría actual
@@ -178,10 +181,16 @@ $category_image = get_field('imagen', 'categoria_producto_' . $current_category-
                     <div class="mb-12">
                         <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
                             <div class="w-1 h-8 bg-gradient-to-b from-green-600 to-emerald-600 rounded-full"></div>
-                            Productos disponibles
+                            <?php echo esc_html($current_category->name); ?> disponibles
                         </h2>
                         <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
                             <?php while ($query->have_posts()) : $query->the_post();
+                                if ($is_repuestos) {
+                                    get_template_part('template-parts/repuesto-card', null, array(
+                                        'mostrar_etiqueta' => ($current_category->slug === 'repuestos'),
+                                    ));
+                                    continue;
+                                }
                                 $product_fields = get_fields(get_the_ID());
                                 $product_link = get_permalink();
                             ?>
@@ -331,6 +340,40 @@ $category_image = get_field('imagen', 'categoria_producto_' . $current_category-
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
+    }
+
+    .repuesto-card-slider .repuesto-card-pagination {
+        bottom: 8px;
+    }
+
+    .repuesto-card-pagination .swiper-pagination-bullet {
+        width: 9px;
+        height: 9px;
+    }
+
+    .repuesto-card-pagination .swiper-pagination-bullet-active {
+        background: #16A34A;
+    }
+
+    .repuesto-card-pagination .swiper-pagination-bullet {
+        transition: width .3s ease, background-color .3s ease;
+    }
+
+    .repuesto-card-pagination .swiper-pagination-bullet-active {
+        width: 18px;
+        border-radius: 9999px;
+    }
+
+    /* En dispositivos con mouse, las flechas aparecen al pasar sobre la card */
+    @media (hover: hover) {
+        .repuesto-card .repuesto-nav {
+            opacity: 0;
+        }
+
+        .repuesto-card:hover .repuesto-nav,
+        .repuesto-card .repuesto-nav:focus-visible {
+            opacity: 1;
+        }
     }
 
     .wrap-categorias {
