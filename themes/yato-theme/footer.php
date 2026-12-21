@@ -115,8 +115,8 @@
                 <div>
                     <h5 class="text-white text-base font-bold mb-4 drop-shadow-lg text-center md:text-left">Síguenos en redes sociales</h5>
                     <div class="flex gap-4">
-                        <?php if (get_option('yato_social_facebook')): ?>
-                            <a href="<?php echo esc_url(get_option('yato_social_facebook')); ?>" target="_blank"
+                        <?php if (true): ?>
+                            <a href="https://www.facebook.com/profile.php?id=61566345553481&amp;locale=es_LA" target="_blank" rel="noopener noreferrer"
                                 class="bg-bg-primarydark hover:bg-yellow-500 text-white p-3 rounded-full transition-all duration-300 transform hover:-translate-y-1">
                                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                                     <path
@@ -143,7 +143,7 @@
                         <?php endif; ?>
 
                         <?php if (get_option('yato_social_tiktok')): ?>
-                            <a href="<?php echo esc_url(get_option('yato_social_tiktok')); ?>" target="_blank"
+                            <a href="https://www.tiktok.com/@yato.peru" target="_blank" rel="noopener noreferrer"
                                 class="bg-bg-primarydark hover:bg-yellow-500 text-white p-3 rounded-full transition-all duration-300 transform hover:-translate-y-1">
                                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                                     <path
@@ -152,8 +152,8 @@
                             </a>
                         <?php endif; ?>
 
-                        <?php if (get_option('yato_social_youtube')): ?>
-                            <a href="<?php echo esc_url(get_option('yato_social_youtube')); ?>" target="_blank"
+                        <?php if (true): ?>
+                            <a href="https://www.youtube.com/@Yato_peru" target="_blank" rel="noopener noreferrer"
                                 class="bg-bg-primarydark hover:bg-yellow-500 text-white p-3 rounded-full transition-all duration-300 transform hover:-translate-y-1">
                                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                                     <path
@@ -234,7 +234,38 @@
 <?php endif; ?>
 
 <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+
+<style>
+@keyframes yatoWhatsappBounce {
+    0%, 60%, 80%, 92%, 100% {
+        transform: translateY(0);
+    }
+
+    70% {
+        transform: translateY(-18px);
+    }
+
+    86% {
+        transform: translateY(-8px);
+    }
+}
+
+.js-whatsapp-float {
+    animation: yatoWhatsappBounce 3s infinite;
+}
+
+.js-whatsapp-float:hover {
+    animation: none;
+    transform: scale(1.10);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js-whatsapp-float {
+        animation: none;
+    }
+}
+</style>
+
 <?php wp_footer(); ?>
 </body>
-
 </html>

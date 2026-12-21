@@ -50,6 +50,14 @@
 
                             <article class="yato04-card">
 
+                                <!-- Marco verde curvo YATO 04 -->
+                                <svg class="yato04-frame" viewBox="0 0 260 455"
+                                     preserveAspectRatio="none" aria-hidden="true"
+                                     focusable="false">
+                                    <rect x="2" y="2" width="256" height="451"
+                                          rx="15" pathLength="1000" />
+                                </svg>
+
                                 <h3 class="yato04-name">
                                     <?php echo esc_html($category->name); ?>
                                 </h3>
@@ -201,13 +209,15 @@
                     const d =
                         ((i - current + total + half) % total) - half;
 
-                    const shift = d + offset;
+                    const shift =
+    ((d + offset + total / 2) % total + total)
+    % total - total / 2;
 
                     const previous = Number(card.dataset.position);
 
                     const wrapped =
                         Number.isFinite(previous) &&
-                        Math.abs(previous - d) > total / 2;
+                        Math.abs(previous - shift) > total / 2;
 
                     card.style.transition =
                         dragging || wrapped ? 'none' : '';
@@ -217,7 +227,7 @@
                         'translateX(' + position(shift) + 'px) ' +
                         'scale(' + scale(shift) + ')';
 
-                    card.dataset.position = d;
+                    card.dataset.position = shift;
 
                     card.style.zIndex =
                         100 - Math.round(Math.abs(shift) * 10);
@@ -237,7 +247,7 @@
                         visible ? 'false' : 'true'
                     );
 
-                    card.classList.toggle('is-active', d === 0);
+                    card.classList.toggle('is-active', Math.abs(shift) < 0.5);
 
                     indicators[i].classList.toggle(
                         'is-active',
@@ -278,7 +288,7 @@
 
             function move(step) {
 
-                current = (current + step + total) % total;
+                current = ((current + step) % total + total) % total;
 
                 last = Date.now();
 
@@ -334,89 +344,122 @@ cards.forEach((card, i) => {
 
 });
 
-            view.addEventListener('mouseenter', () => {
-                hover = true;
-            });
+            let startY = 0;
 
-            view.addEventListener('mouseleave', () => {
-                hover = false;
-            });
+view.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') hover = true;
+});
 
-            view.addEventListener('pointerdown', event => {
+view.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') hover = false;
+});
 
-                if (!event.isPrimary) return;
+view.addEventListener('pointerdown', event => {
 
-                if (event.pointerType === 'mouse' &&
-                    event.button !== 0) return;
+    if (!event.isPrimary || start !== null) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-                start = event.clientX;
-                pointerId = event.pointerId;
-                dx = 0;
-                dragged = false;
+    clearTimeout(clickTimer);
+    start = event.clientX;
+    startY = event.clientY;
+    pointerId = event.pointerId;
+    dx = 0;
+    dragged = false;
+    last = Date.now();
 
-            });
+    if (event.pointerType !== 'mouse') hover = false;
 
-            view.addEventListener('pointermove', event => {
+});
 
-                if (start === null ||
-                    event.pointerId !== pointerId) return;
+window.addEventListener('pointermove', event => {
 
-                dx = event.clientX - start;
+    if (start === null || event.pointerId !== pointerId) return;
 
-                if (Math.abs(dx) > 5 && !dragged) {
+    dx = event.clientX - start;
+    const dy = event.clientY - startY;
 
-                    dragged = true;
+    if (!dragged && Math.abs(dy) > 10 &&
+        Math.abs(dy) > Math.abs(dx)) {
 
-                    view.classList.add('is-dragging');
+        start = null;
+        pointerId = null;
+        last = Date.now();
+        return;
 
-                    view.setPointerCapture(event.pointerId);
+    }
 
-                }
+    if (!dragged && Math.abs(dx) > 6 &&
+        Math.abs(dx) > Math.abs(dy)) {
 
-                if (dragged) {
+        dragged = true;
+        clearTimeout(clickTimer);
+        view.classList.add('is-dragging');
 
-                    const offset = Math.max(
-                        -1.3,
-                        Math.min(1.3, dx / (287 * ratio))
-                    );
+    }
 
-                    render(offset, true);
+    if (dragged) {
 
-                }
+        if (event.cancelable) event.preventDefault();
 
-            });
+        const distance = dx / (287 * ratio);
 
-            function finish(event) {
+const offset = event.pointerType === 'mouse'
+    ? distance
+    : Math.max(-1.3, Math.min(1.3, distance));
 
-                if (start === null ||
-                    event.pointerId !== pointerId) return;
+        render(offset, true);
 
-                const threshold = 287 * ratio * 0.22;
+    }
 
-                const cancelled = event.type === 'pointercancel';
+}, { passive: false });
 
-                const step =
-                    !cancelled && dragged && Math.abs(dx) > threshold
-                        ? (dx < 0 ? 1 : -1)
-                        : 0;
+function finish(event) {
 
-                if (dragged) {
-                    suppressUntil = Date.now() + 350;
-                }
+    if (start === null || event.pointerId !== pointerId) return;
 
-                start = null;
-                pointerId = null;
-                dragged = false;
+    const wasDragged = dragged;
 
-                view.classList.remove('is-dragging');
+    const threshold = event.pointerType === 'touch'
+        ? 25 : 287 * ratio * 0.22;
 
-                move(step);
+    const distance = Math.abs(dx) / (287 * ratio);
 
-            }
+const quantity = event.pointerType === 'mouse'
+    ? Math.max(1, Math.round(distance))
+    : 1;
 
-            view.addEventListener('pointerup', finish);
-            view.addEventListener('pointercancel', finish);
-            view.addEventListener('lostpointercapture', finish);
+const step = event.type === 'pointerup' &&
+    wasDragged && Math.abs(dx) >= threshold
+    ? (dx < 0 ? quantity : -quantity) : 0;
+
+    if (wasDragged) suppressUntil = Date.now() + 350;
+
+    start = null;
+    pointerId = null;
+    dragged = false;
+
+    view.classList.remove('is-dragging');
+
+    if (event.pointerType !== 'mouse') hover = false;
+
+    last = Date.now();
+
+    if (wasDragged) move(step);
+
+}
+
+window.addEventListener('pointerup', finish);
+window.addEventListener('pointercancel', finish);
+
+window.addEventListener('blur', () => {
+
+    if (start !== null) {
+        finish({ type: 'pointercancel', pointerId });
+    }
+
+    hover = false;
+
+});
 
             // Evita abrir una categoría accidentalmente al arrastrar.
             view.addEventListener('click', event => {
@@ -452,7 +495,7 @@ cards.forEach((card, i) => {
                         !hover &&
                         start === null &&
                         !document.hidden &&
-                        !view.contains(document.activeElement) &&
+                        !view.querySelector(':focus-visible') &&
                         Date.now() - last >= 3200
                     ) {
                         move(1);

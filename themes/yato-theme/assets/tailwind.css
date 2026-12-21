@@ -1719,7 +1719,7 @@ section:has(> .yato-distributor-heading) + * {
 @media (max-width: 768px) {
 
     .yato-products-heading .yato-products-title {
-        font-size: clamp(20px, 4.8cqw, 24px) !important;
+        font-size: clamp(10px, 502cqw, 24px) !important;
         white-space: nowrap !important;
     }
 
