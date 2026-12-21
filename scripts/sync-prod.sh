@@ -27,8 +27,16 @@ WT="$(mktemp -d)/wt"
 cleanup() { git worktree remove --force "$WT" 2>/dev/null || true; rm -rf "$TMP"; }
 trap cleanup EXIT
 
-echo "→ Descargando el tema desde producción ($SERVER)..."
-ssh -o BatchMode=yes "$SERVER" "
+echo "→ Conectando a $SERVER (si tu llave tiene contraseña, te la pedirá)..."
+SSH_OPTS=(-o ControlMaster=auto -o "ControlPath=$TMP/ssh-%r@%h" -o ControlPersist=60)
+if ! ssh "${SSH_OPTS[@]}" -o ConnectTimeout=10 "$SERVER" true; then
+  echo "✗ No se pudo conectar por SSH a $SERVER."
+  echo "  Prueba primero:  ssh-add ~/.ssh/id_ed25519   y luego vuelve a ejecutar el script."
+  exit 1
+fi
+
+echo "→ Descargando el tema desde producción..."
+ssh "${SSH_OPTS[@]}" "$SERVER" "
   C=\$(docker ps --format '{{.Names}}' | grep -E '^${CONTAINER_PREFIX}' | head -1)
   V=\$(docker inspect -f '{{range .Mounts}}{{if eq .Destination \"/var/www/html\"}}{{.Source}}{{end}}{{end}}' \"\$C\")
   tar -C \"\$V/wp-content/themes\" --exclude=node_modules -cf - yato-theme
