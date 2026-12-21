@@ -1,103 +1,184 @@
-<?php
-$marcas = get_field('marcas');
 
-?>
+<?php $marcas = get_field('marcas'); ?>
+
+<?php if (!empty($marcas)): ?>
+
 <style>
-  @keyframes scroll {
-    0% {
-      transform: translateX(0);
-    }
-
-    100% {
-      transform: translateX(-20%);
-    }
-  }
-
-  .scroll-container-marcas {
+.scroll-container-marcas {
     width: 100%;
     overflow: hidden;
     position: relative;
-  }
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+}
 
-  .flex-container-marcas {
+.scroll-container-marcas.is-dragging {
+    cursor: grabbing;
+}
+
+.flex-container-marcas {
     display: flex;
     flex-wrap: nowrap;
-    animation: scroll 70s linear infinite;
-    /* Duplicamos el contenido, así que necesitamos el doble de ancho */
     width: max-content;
-  }
+    gap: 16px;
+    will-change: transform;
+}
 
-  .flex-container-marcas:hover {
-    animation-play-state: running;
-  }
-
-  .flex-item-marcas {
+.flex-item-marcas {
     flex: 0 0 200px;
-
     aspect-ratio: 16/9;
-    text-align: center;
     display: flex;
     justify-content: center;
     align-items: center;
-  }
+}
 
-  @media (width >=985px) {
+.flex-item-marcas img {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+@media (min-width: 985px) {
     .flex-item-marcas {
-      flex: 0 0 250px;
+        flex: 0 0 250px;
     }
-  }
+}
 </style>
 
-<!-- Contenedor principal con la clase scroll-container-marcas -->
 <div class="scroll-container-marcas">
-  <div class="flex-container-marcas gap-4">
-    <?php
-    // Primera copia de los elementos
-    if (!empty($marcas)):
-      foreach ($marcas as $marca):
 
-    ?>
-        <div class="flex-item-marcas p-5 w-full">
-          <div class="relative p-2 rounded-lg   flex items-center justify-center flex-col gap-1 w-full h-full">
-            <?php if ($marca['url']): ?>
-              <div class="absolute w-full h-full top-0 left-0 z-10 rounded-lg"></div>
-              <img
-                src="<?php echo esc_url($marca['url']); ?>"
-                alt="<?php echo esc_attr('marca'); ?>"
-                class="w-full h-full object-contain  opacity-95">
-            <?php endif; ?>
-          </div>
-        </div>
-    <?php
-      endforeach;
-    endif;
-    ?>
+    <div class="flex-container-marcas">
 
+        <?php for ($i = 0; $i < 2; $i++): ?>
 
-    <?php
-    // Primera copia de los elementos
-    if (!empty($marcas)):
-      foreach ($marcas as $marca):
+            <?php foreach ($marcas as $marca): ?>
 
-    ?>
-        <div class="flex-item-marcas p-5 w-full">
-          <div class="relative p-2 rounded-lg   flex items-center justify-center flex-col gap-1 w-full h-full">
-            <?php if ($marca['url']): ?>
-              <div class="bg-black/05 absolute w-full h-full top-0 left-0 z-10 rounded-lg"></div>
-              <img
-                src="<?php echo esc_url($marca['url']); ?>"
-                alt="<?php echo esc_attr('marca'); ?>"
-                class="w-full h-full object-contain  opacity-95">
-            <?php endif; ?>
-          </div>
-        </div>
-    <?php
-      endforeach;
-    endif;
-    ?>
+                <div class="flex-item-marcas p-5 w-full">
 
+                    <div class="relative p-2 rounded-lg flex items-center justify-center flex-col gap-1 w-full h-full">
 
+                        <?php if (!empty($marca['url'])): ?>
 
+                            <img
+                                src="<?= esc_url($marca['url']) ?>"
+                                alt="<?= esc_attr($marca['alt'] ?? 'Marca') ?>"
+                                class="w-full h-full object-contain opacity-95"
+                                draggable="false"
+                            >
 
-  </div>
+                        <?php endif; ?>
+
+                    </div>
+
+                </div>
+
+            <?php endforeach; ?>
+
+        <?php endfor; ?>
+
+    </div>
+
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('.scroll-container-marcas')
+        .forEach(function (container) {
+
+        const track = container.querySelector(
+            '.flex-container-marcas'
+        );
+
+        if (!track) return;
+
+        let position = 0;
+        let dragging = false;
+        let startX = 0;
+        let startPosition = 0;
+        let pointerId = null;
+        let lastTime = performance.now();
+
+        function loopWidth() {
+            return (track.scrollWidth + 16) / 2;
+        }
+
+        function render() {
+
+            const width = loopWidth();
+
+            if (width <= 0) return;
+
+            position = ((position % width) + width) % width;
+
+            track.style.transform =
+                'translate3d(' + (-position) + 'px,0,0)';
+        }
+
+        function animate(time) {
+
+            const delta = Math.min(time - lastTime, 50);
+            lastTime = time;
+
+            if (!dragging && !document.hidden &&
+                !window.matchMedia(
+                    '(prefers-reduced-motion: reduce)'
+                ).matches) {
+
+                position += loopWidth() * delta / 70000;
+
+                render();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        container.addEventListener('pointerdown', function (e) {
+
+            if (!e.isPrimary || dragging) return;
+
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+            dragging = true;
+            pointerId = e.pointerId;
+            startX = e.clientX;
+            startPosition = position;
+
+            container.classList.add('is-dragging');
+            container.setPointerCapture(e.pointerId);
+        });
+
+        container.addEventListener('pointermove', function (e) {
+
+            if (!dragging || e.pointerId !== pointerId) return;
+
+            position = startPosition - (e.clientX - startX);
+
+            render();
+        });
+
+        function stopDrag(e) {
+
+            if (e.pointerId !== pointerId) return;
+
+            dragging = false;
+            pointerId = null;
+
+            container.classList.remove('is-dragging');
+        }
+
+        container.addEventListener('pointerup', stopDrag);
+        container.addEventListener('pointercancel', stopDrag);
+        container.addEventListener('lostpointercapture', stopDrag);
+
+        window.addEventListener('resize', render);
+
+        requestAnimationFrame(animate);
+
+    });
+
+});
+</script>
+
+<?php endif; ?>

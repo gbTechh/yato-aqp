@@ -5013,7 +5013,7 @@ section:has(> .yato-distributor-heading) + * {
 
 @media (max-width: 768px) {
   .yato-products-heading .yato-products-title {
-    font-size: clamp(20px, 4.8cqw, 24px) !important;
+    font-size: clamp(10px, 5.2cqw, 24px) !important;
     white-space: nowrap !important;
   }
 
@@ -5810,4 +5810,41 @@ section:has(> .yato-distributor-heading) + * {
   .xl\:grid-cols-5 {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+}
+/* Separación superior del título de productos */
+.yato-products-heading {
+    padding-top: 40px !important;
+}
+@media (max-width: 768px) {
+    .yato-products-heading {
+        padding-top: 25px !important;
+    }
+}
+/* Grosor del título de distribuidores */
+.yato-distributors-10b .yato-10b-title,
+.yato-distributors-10b .yato-10b-aura {
+    font-weight: 700 !important;
+}
+/* YATO - Fotografía de Nosotros en celulares */
+@media (max-width: 768px) {
+
+    .yato-about-image {
+        height: 210px !important;
+        overflow: hidden;
+    }
+
+    .yato-about-image img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: center center;
+    }
+
+    .yato-about-image::after {
+        background: linear-gradient(
+            to bottom,
+            transparent 90%,
+            #252d37 100%
+        ) !important;
+    }
 }

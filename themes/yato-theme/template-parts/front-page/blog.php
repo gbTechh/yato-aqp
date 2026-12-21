@@ -1,30 +1,13 @@
 <?php $blog = get_field('blog'); ?>
 
+<?php get_template_part('template-parts/front-page/precision-motion'); ?>
+
 <section class="py-16 hd:py-24 px-5 hd:px-20 relative">
   <!-- Fondo sutil con gradiente -->
   <div class="absolute inset-0 bg-gradient-to-b from-gray-50/50 to-white"></div>
 
- 
   <div class="max-w-7xl mx-auto relative z-10">
-    <!-- Header de sección -->
-    <div class="text-center mb-12 hd:mb-16">
-      <span class="inline-block text-sm font-semibold text-gray-600 uppercase tracking-wider mb-3">
-        Conocimiento Especializado
-      </span>
-      <h2 class="text-2xl hd:text-3xl font-bold text-gray-900 mb-4">
-        <?= esc_html($blog["titulo"]); ?>
-      </h2>
-      <div class="w-16 h-1 bg-gradient-to-r from-bg-primary/50 to-bg-primary rounded-full mx-auto mb-6"></div>
-
-      <?php if ($blog["texto"]): ?>
-        <div class="max-w-2xl mx-auto">
-          <p class="text-gray-600 text-lg leading-relaxed">
-            <?= esc_html($blog["texto"]); ?>
-          </p>
-        </div>
-      <?php endif; ?>
-    </div>
-
+    
     <!-- Subtítulo -->
     <div class="text-center mb-10 hd:mb-12">
       <h3 class="text-xl hd:text-2xl font-semibold text-gray-800 inline-flex items-center gap-2">
