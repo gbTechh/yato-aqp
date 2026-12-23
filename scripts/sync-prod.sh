@@ -83,5 +83,8 @@ if [ "${1:-}" = "--merge" ]; then
     echo "✗ Hay conflictos: el cliente y tú cambiaron las mismas líneas. Resuélvelos, luego 'git add' y 'git commit'."
     exit 1
   }
-  echo "✓ Merge hecho. Recuerda recompilar Tailwind (npm run dev) si cambió algo de CSS."
+  echo "✓ Merge hecho."
+  if ! git diff --quiet HEAD@{1} HEAD -- themes/yato-theme/style.css 2>/dev/null; then
+    echo "! El cliente editó style.css a mano. NO recompiles Tailwind hasta pasar esos cambios a assets/tailwind.css."
+  fi
 fi
