@@ -1,150 +1,1062 @@
-<?php $blog = get_field('blog'); ?>
-
+<?php
+$blog = function_exists('get_field') ? get_field('blog') : array();
+$blog = is_array($blog) ? $blog : array();
+?>
 <?php get_template_part('template-parts/front-page/precision-motion'); ?>
 
-<section class="py-16 hd:py-24 px-5 hd:px-20 relative">
-  <!-- Fondo sutil con gradiente -->
-  <div class="absolute inset-0 bg-gradient-to-b from-gray-50/50 to-white"></div>
+<!-- =========================================
+     YATO 114-05E-03-F04.2 + B03
+     NOTICIAS Y EVENTOS
+     INDUSTRIAL PREMIUM
+========================================= -->
+<?php
 
-  <div class="max-w-7xl mx-auto relative z-10">
-    
-    <!-- Subtítulo -->
-    <div class="text-center mb-10 hd:mb-12">
-      <h3 class="text-xl hd:text-2xl font-semibold text-gray-800 inline-flex items-center gap-2">
-        <svg class="w-6 h-6 text-bg-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-        </svg>
-        Noticias y Eventos
-      </h3>
-    </div>
+$yato114_posts = !empty($blog['articulos']) && is_array($blog['articulos'])
+    ? array_values($blog['articulos'])
+    : array();
 
-    <!-- Posts Grid -->
-    <div class="mb-12 hd:mb-16">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hd:gap-8">
-        <?php
-        if ($blog["articulos"]) {
-          foreach ($blog["articulos"] as $post) {
-            setup_postdata($post);
-            $thumbnail = get_the_post_thumbnail_url($post->ID, 'large');
-            $categories = get_the_category($post->ID);
-            $post_date = get_the_date('d M, Y', $post->ID);
-            $excerpt = wp_trim_words(get_the_excerpt($post->ID), 15);
-        ?>
+// Validar entradas antes de limitar el número de tarjetas.
+$yato114_posts = array_values(array_filter($yato114_posts, static function ($article) {
+    $id = $article instanceof WP_Post ? $article->ID : (is_numeric($article) ? (int) $article : 0);
+    return $id > 0 && get_post_status($id) === 'publish';
+}));
+$yato114_posts = array_slice($yato114_posts, 0, 3);
 
-            <div class="group/card-blog no-underline">
-              <a href="<?php echo get_permalink($post->ID); ?>" class="block h-full">
-                <div class="bg-white rounded-2xl flex flex-col h-full relative overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100">
+$yato114_months = array(
+    1  => 'enero',
+    2  => 'febrero',
+    3  => 'marzo',
+    4  => 'abril',
+    5  => 'mayo',
+    6  => 'junio',
+    7  => 'julio',
+    8  => 'agosto',
+    9  => 'septiembre',
+    10 => 'octubre',
+    11 => 'noviembre',
+    12 => 'diciembre'
+);
 
-                  <!-- Imagen del post -->
-                  <div class="relative overflow-hidden">
-                    <?php if ($thumbnail): ?>
-                      <div class="aspect-video overflow-hidden">
-                        <img
-                          src="<?php echo esc_url($thumbnail); ?>"
-                          alt="<?php echo esc_attr(get_the_title($post->ID)); ?>"
-                          class="w-full h-full object-cover transition-transform duration-700 group-hover/card-blog:scale-110">
-                      </div>
-                    <?php else: ?>
-                      <div class="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-                        </svg>
-                      </div>
-                    <?php endif; ?>
+$yato114_blog_link = $blog['blog_link'] ?? '';
 
-                    <!-- Overlay verde en hover -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover/card-blog:opacity-100 transition-opacity duration-500"></div>
+if (is_array($yato114_blog_link)) {
+    $yato114_blog_link = $yato114_blog_link['url'] ?? '';
+}
+?>
 
-                    <!-- Badge de categoría -->
-                    <?php if (!empty($categories)): ?>
-                      <div class="absolute top-4 left-4">
-                        <span class="inline-block px-3 py-1 bg-white/90 backdrop-blur-sm text-bg-primary text-xs font-medium rounded-full">
-                          <?php echo esc_html($categories[0]->name); ?>
-                        </span>
-                      </div>
-                    <?php endif; ?>
-                  </div>
+<section class="yato114-section">
 
-                  <!-- Contenido del post -->
-                  <div class="flex-1 p-6 hd:p-7">
-                    <!-- Fecha -->
-                    <div class="flex items-center text-sm text-gray-500 mb-3">
-                      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                      <?php echo esc_html($post_date); ?>
-                    </div>
+    <div class="yato114-container">
 
-                    <!-- Título -->
-                    <h3 class="text-gray-800 group-hover/card-blog:text-bg-primary font-semibold text-lg hd:text-xl mb-3 transition-colors duration-300">
-                      <?php echo esc_html(get_the_title($post->ID)); ?>
-                    </h3>
+        <!-- =================================
+             ENCABEZADO
+        ================================== -->
 
-                    <!-- Extracto -->
-                    <?php if ($excerpt): ?>
-                      <div class="mb-4">
-                        <p class="text-gray-600 text-sm hd:text-base leading-relaxed line-clamp-2 no-underline">
-                          <?php echo esc_html($excerpt); ?>
-                        </p>
-                      </div>
-                    <?php endif; ?>
-                  </div>
+        <div class="yato114-header">
 
-                  <!-- Footer con CTA -->
-                  <div class="p-6 hd:p-7 pt-0 ">
-                    <div class="relative overflow-hidden rounded-full bg-gradient-to-r from-gray-50 to-white group-hover/card-blog:from-bg-primary/5 group-hover/card-blog:to-bg-primary/10 transition-all duration-300">
-                      <div class="py-3 flex items-center justify-center">
-                        <span class="no-underline! inline-flex items-center text-gray-600 group-hover/card-blog:text-white font-medium text-sm transition-all duration-300 relative z-10 ">
-                          Leer artículo
-                          <svg class="w-4 h-4 ml-2 transform group-hover/card-blog:translate-x-2 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                          </svg>
-                        </span>
-                      </div>
+            <div class="yato114-heading">
 
-                      <!-- Efecto de fondo que se expande -->
-                      <div class="absolute inset-0 bg-gradient-to-r from-bg-primary to-bg-primary/80 transform -translate-x-full group-hover/card-blog:translate-x-0 transition-transform duration-500 rounded-full"></div>
-                    </div>
-                  </div>
-
-                  <!-- Borde exterior animado -->
-                  <div class="absolute inset-0 rounded-2xl border-2 border-transparent group-hover/card-blog:border-bg-primary/10 transition-all duration-500 pointer-events-none"></div>
-                </div>
-              </a>
+                <h2 class="yato114-title">
+                    Lo más <span class="yato114-recent">reciente.</span>
+                </h2>
             </div>
+            <?php if (is_string($yato114_blog_link) && !empty(esc_url($yato114_blog_link))): ?>
 
-        <?php
-          }
-          wp_reset_postdata();
-        }
-        ?>
-      </div>
-    </div>
+                <div class="yato114-premium-pulse">
+                    <?php for ($wave = 1; $wave <= 2; $wave++): ?>
+                        <svg class="yato114-wave yato114-wave-<?php echo $wave; ?>"
+                             viewBox="0 0 150 44" preserveAspectRatio="none"
+                             aria-hidden="true" focusable="false">
+                            <path d="M1 1 H149 V31 L136 43 H1 Z"/>
+                        </svg>
+                    <?php endfor; ?>
+                <a
+                    href="<?php echo esc_url($yato114_blog_link); ?>"
+                    class="yato114-view-all"
+                >
 
-    <!-- CTA -->
-    <?php if ($blog["blog_link"] && $blog["texto_link"]): ?>
-      <div class="text-center">
-        <div class="inline-flex no-underline">
-          <a href="<?= esc_url($blog["blog_link"]); ?>"
-            class="group/btn-blog inline-flex items-center px-8 py-4 bg-bg-primary text-white font-semibold rounded-full hover:bg-bg-primary/90 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 no-underline">
-            <span class="mr-3 no-underline text-white"><?= esc_html($blog["texto_link"]); ?></span>
-            <svg class="w-5 h-5 transform group-hover/btn-blog:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
-          </a>
+                    <span>Ver todas</span>
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M6 18L18 6M8 6h10v10"/>
+                    </svg>
+                </a>
+                </div>
+            <?php endif; ?>
         </div>
 
+        <!-- =================================
+             TARJETAS DE NOTICIAS
+        ================================== -->
+        <?php if (!empty($yato114_posts)): ?>
 
-      </div>
-    <?php endif; ?>
-  </div>
+            <div class="yato114-grid yato114-count-<?php echo count($yato114_posts); ?>">
+                <?php foreach ($yato114_posts as $article):
+
+                    $article_id = is_object($article)
+                        ? $article->ID
+                        : (int) $article;
+
+                    $article_title = get_the_title($article_id);
+
+                    $article_link = get_permalink($article_id);
+
+                    $article_day = get_the_date(
+                        'd',
+                        $article_id
+                    );
+
+                    $article_month_number = (int) get_the_date(
+                        'n',
+                        $article_id
+                    );
+
+                    $article_month = $yato114_months[
+                        $article_month_number
+                    ] ?? '';
+
+                    $article_year = get_the_date(
+                        'Y',
+                        $article_id
+                    );
+
+                    $article_datetime = get_the_date(
+                        'Y-m-d',
+                        $article_id
+                    );
+
+                    $thumbnail = get_the_post_thumbnail_url(
+                        $article_id,
+                        'large'
+                    );
+                ?>
+
+                    <article class="yato114-card">
+
+                        <!-- MARCOS ANIMADOS -->
+
+                        <span
+                            class="yato114-corner yato114-corner-top"
+                            aria-hidden="true"
+                        ></span>
+
+                        <span
+                            class="yato114-corner yato114-corner-bottom"
+                            aria-hidden="true"
+                        ></span>
+
+                        <!-- FOTOGRAFIA -->
+
+                        <a
+                            href="<?php echo esc_url($article_link); ?>"
+                            class="yato114-photo"
+                            aria-label="<?php echo esc_attr($article_title); ?>"
+                        >
+                            <?php if ($thumbnail): ?>
+
+                                <img
+                                    src="<?php echo esc_url($thumbnail); ?>"
+                                    alt="<?php echo esc_attr($article_title); ?>"
+                                    loading="lazy"
+                                    decoding="async"
+                                >
+                            <?php else: ?>
+
+                                <div class="yato114-placeholder">
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+
+                                        <rect
+                                            x="3"
+                                            y="3"
+                                            width="18"
+                                            height="18"
+                                            rx="2"
+                                        />
+
+                                        <circle
+                                            cx="8.5"
+                                            cy="8.5"
+                                            r="1.5"
+                                        />
+
+                                        <path d="M21 15l-5-5L5 21"/>
+                                    </svg>
+                                </div>
+                            <?php endif; ?>
+                        </a>
+
+                        <!-- CONTENIDO SUPERPUESTO -->
+
+                        <div class="yato114-content">
+
+                            <!-- FECHA F04 EDITORIAL -->
+
+                            <time
+                                class="yato114-date"
+                                datetime="<?php echo esc_attr($article_datetime); ?>"
+                            >
+
+                                <span class="yato114-day">
+                                    <?php echo esc_html($article_day); ?>
+                                </span>
+
+                                <span class="yato114-date-text">
+
+                                    de <?php echo esc_html($article_month); ?>,
+                                    <?php echo esc_html($article_year); ?>
+                                </span>
+
+                                <span
+                                    class="yato114-date-line"
+                                    aria-hidden="true"
+                                ></span>
+                            </time>
+
+                            <!-- TITULO MAXIMO DOS LINEAS -->
+
+                            <h3 class="yato114-article-title">
+
+                                <a
+                                    href="<?php echo esc_url($article_link); ?>"
+                                    title="<?php echo esc_attr($article_title); ?>"
+                                >
+                                    <?php echo esc_html($article_title); ?>
+                                </a>
+                            </h3>
+
+                            <!-- BOTON LEER ARTICULO -->
+
+                            <a
+                                href="<?php echo esc_url($article_link); ?>"
+                                class="yato114-read"
+                                aria-label="<?php echo esc_attr('Leer artículo: ' . $article_title); ?>"
+                            >
+
+                                <span>Leer artículo</span>
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+
+                                    <path d="M6 18L18 6M8 6h10v10"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
 </section>
 
+<!-- =========================================
+     ESTILOS YATO 114-05E-03-F04.2 + B03
+========================================= -->
+
 <style>
-  .line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+/* =========================================
+   01. CONFIGURACION GENERAL
+========================================= */
+
+.yato114-section {
+    /* COLORES */
+    --y114-green: #16803d;
+    --y114-green-dark: #105d2c;
+    --y114-title-color: #20372a;
+    --y114-text-color: #586c5e;
+    --y114-card-background: transparent;
+    --y114-gradient: #e7f3e9;
+    /* DIMENSIONES GENERALES */
+    --y114-max-width: 1500px;
+    --y114-gap: 40px;
+    --y114-padding-top: 30px;
+    --y114-padding-bottom: 30px;
+    --y114-padding-side: 20px;
+    /* ENCABEZADO */
+    --y114-heading-size: 40px;
+    --y114-heading-weight: 500;
+
+    --y114-header-gap: 32px;
+    /* FOTOGRAFIAS */
+    --y114-photo-height: 250px;
+    --y114-photo-cut: 35px;
+    --y114-photo-zoom: 1.07;
+    /* CONTENIDO */
+    --y114-overlap: 35px;
+    --y114-content-margin: 8px;
+    --y114-content-padding: 16px;
+    --y114-content-bottom: 20px;
+    --y114-content-border: 3px;
+    /* FECHA F04 */
+    --y114-date-height: 34px;
+    --y114-day-size: 32px;
+    --y114-day-weight: 800;
+    --y114-date-size: 14px;
+    --y114-date-weight: 600;
+    --y114-date-gap: 12px;
+    --y114-date-line: 1.5px;
+    /* TITULOS */
+    --y114-article-size: 20px;
+    --y114-article-weight: 600;
+    --y114-article-line-height: 1.4;
+    --y114-article-lines: 2;
+    --y114-title-gap: 18px;
+    /* MARCOS ANIMADOS */
+    --y114-corner-size: 32px;
+    --y114-corner-border: 2px;
+    --y114-corner-offset: 5px;
+    --y114-corner-width-active: 70%;
+    --y114-corner-height-active: 50%;
+    --y114-animation: 0.8s;
+    /* BOTON LEER ARTICULO */
+    --y114-read-height: 44px;
+    --y114-read-radius: 40px;
+    --y114-read-border: 1px;
+    --y114-read-size: 15px;
+    --y114-read-weight: 500;
+    --y114-button-duration: 1s;
+    --y114-button-green-1: #105d2c;
+    --y114-button-green-2: #16803d;
+    --y114-button-green-3: #279d50;
+    --y114-arrow-duration: 0.5s;
+    /* BOTON VER TODAS */
+    --y114-all-width: 150px;
+    --y114-all-height: 44px;
+    --y114-all-cut: 13px;
+    --y114-all-size: 16px;
+    --y114-all-animation: 0.45s;
+    width: 100vw;
+    max-width: 100vw !important;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    padding:
+        var(--y114-padding-top)
+        var(--y114-padding-side)
+        var(--y114-padding-bottom);
+    background: transparent;
+    font-family: Arial, sans-serif !important;
+    box-sizing: border-box;
+}
+.yato114-section *,
+.yato114-section *::before,
+
+.yato114-section *::after {
+    box-sizing: border-box;
+}
+
+.yato114-section a {
+    text-decoration: none !important;
+}
+
+/* =========================================
+   02. CONTENEDOR PRINCIPAL
+========================================= */
+
+.yato114-container {
+    width: 100%;
+    max-width: var(--y114-max-width);
+    margin: 0 auto;
+    overflow: visible;
+}
+
+/* =========================================
+   03. ENCABEZADO
+========================================= */
+
+.yato114-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: var(--y114-header-gap);
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--y114-green);
+    padding-right: 8px;
+}
+
+.yato114-heading {
+    min-width: 0;
+}
+
+.yato114-title {
+    font-family: Arial, sans-serif !important;
+    font-size: var(--y114-heading-size) !important;
+    font-weight: var(--y114-heading-weight) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -1.2px;
+    color: #171717 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.yato114-title::before,
+
+.yato114-title::after {
+    content: none !important;
+}
+
+
+/* =========================================
+   04. BOTON VER TODAS
+   DISENO ANTERIOR 112-BC
+========================================= */
+
+.yato114-view-all {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 22px;
+    width: var(--y114-all-width);
+    height: var(--y114-all-height);
+    padding: 0 14px;
+    background: var(--y114-green);
+    color: #ffffff !important;
+    font-family: Arial, sans-serif !important;
+    font-size: var(--y114-all-size);
+    font-weight: 700;
+    white-space: nowrap;
+    border: none;
+    border-radius: 0;
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--y114-all-cut)),
+        calc(100% - var(--y114-all-cut)) 100%,
+        0 100%
+    );
+    transition:
+        background var(--y114-all-animation) ease;
+}
+
+.yato114-view-all span {
+    color: #ffffff !important;
+}
+
+.yato114-view-all svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    transition:
+        transform var(--y114-all-animation) ease;
+}
+
+.yato114-view-all:hover {
+    background: var(--y114-green-dark);
+    color: #ffffff !important;
+}
+
+.yato114-view-all:hover svg {
+    transform: translate(3px, -3px);
+}
+
+/* =========================================
+   05. DISTRIBUCION DE TARJETAS
+========================================= */
+
+.yato114-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--y114-gap);
+    width: 100%;
+    overflow: visible;
+}
+
+.yato114-count-1 {
+    grid-template-columns:
+        minmax(0, 1fr);
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.yato114-count-2 {
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+}
+
+/* =========================================
+   06. TARJETA INDUSTRIAL PREMIUM
+========================================= */
+
+.yato114-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--y114-card-background);
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+    isolation: isolate;
+}
+
+/* =========================================
+   07. MARCOS DE LAS ESQUINAS
+========================================= */
+
+.yato114-corner {
+    position: absolute;
+    display: block;
+    width: var(--y114-corner-size);
+    height: var(--y114-corner-size);
+    pointer-events: none;
+    z-index: 5;
+    transition:
+        width var(--y114-animation) ease,
+        height var(--y114-animation) ease;
+}
+
+/* ESQUINA SUPERIOR IZQUIERDA */
+
+.yato114-corner-top {
+    top: calc(-1 * var(--y114-corner-offset));
+    left: calc(-1 * var(--y114-corner-offset));
+    border-top:
+        var(--y114-corner-border)
+        solid
+        var(--y114-green);
+    border-left:
+        var(--y114-corner-border)
+        solid
+        var(--y114-green);
+}
+
+/* ESQUINA INFERIOR DERECHA */
+
+.yato114-corner-bottom {
+    bottom: calc(-1 * var(--y114-corner-offset));
+    right: calc(-1 * var(--y114-corner-offset));
+    border-bottom:
+        var(--y114-corner-border)
+        solid
+        var(--y114-green);
+    border-right:
+        var(--y114-corner-border)
+        solid
+        var(--y114-green);
+}
+
+/* ACTIVACION DE MARCOS */
+.yato114-card:hover .yato114-corner,
+
+.yato114-card:focus-within .yato114-corner {
+    width: var(--y114-corner-width-active);
+    height: var(--y114-corner-height-active);
+}
+
+/* =========================================
+   08. FOTOGRAFIAS
+========================================= */
+
+.yato114-photo {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: 100%;
+    height: var(--y114-photo-height);
     overflow: hidden;
-  }
+    background: transparent;
+    clip-path: polygon(
+        0 0,
+        calc(100% - var(--y114-photo-cut)) 0,
+        100% var(--y114-photo-cut),
+        100% 100%,
+        0 100%
+    );
+}
+
+.yato114-photo img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 0 !important;
+    transform: scale(1);
+    transition:
+        transform var(--y114-animation) ease;
+}
+.yato114-card:hover .yato114-photo img,
+
+.yato114-card:focus-within .yato114-photo img {
+    transform: scale(var(--y114-photo-zoom));
+}
+
+/* IMAGEN ALTERNATIVA */
+
+.yato114-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--y114-green);
+    background: #e3ebe3;
+}
+
+.yato114-placeholder svg {
+    width: 55px;
+    height: 55px;
+    opacity: 0.45;
+}
+
+/* =========================================
+   09. BLOQUE DE CONTENIDO SUPERPUESTO
+========================================= */
+
+.yato114-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    margin:
+        calc(-1 * var(--y114-overlap))
+        var(--y114-content-margin)
+        0;
+    padding:
+        var(--y114-content-padding)
+        var(--y114-content-padding)
+        var(--y114-content-bottom);
+    background: linear-gradient(
+        145deg,
+        #ffffff 65%,
+        var(--y114-gradient) 100%
+    );
+    border-top:
+        var(--y114-content-border)
+        solid
+        var(--y114-green);
+    box-shadow:
+        0 5px 15px rgba(24, 58, 33, 0.07);
+}
+
+/* =========================================
+   10. FECHA F04 EDITORIAL
+   SIN ICONO DE CALENDARIO
+========================================= */
+
+.yato114-date {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: var(--y114-date-gap);
+    width: 100%;
+    min-height: var(--y114-date-height);
+    color: var(--y114-green);
+    margin: 0;
+    padding: 0;
+}
+
+/* NUMERO DEL DIA */
+
+.yato114-day {
+    display: block;
+    flex-shrink: 0;
+    font-family: Arial, sans-serif !important;
+    font-size: var(--y114-day-size);
+    font-weight: var(--y114-day-weight);
+    line-height: 1;
+    color: var(--y114-green);
+    padding-right: var(--y114-date-gap);
+    border-right: 1px solid #9bc5a5;
+}
+
+/* MES Y ANO */
+
+.yato114-date-text {
+    display: block;
+    min-width: 0;
+    flex-shrink: 1;
+    font-family: Arial, sans-serif !important;
+    font-size: var(--y114-date-size);
+    font-weight: var(--y114-date-weight);
+    line-height: 1.3;
+    color: var(--y114-green);
+    white-space: normal;
+}
+
+/* LINEA DEGRADADA DE LA FECHA */
+
+.yato114-date-line {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    height: var(--y114-date-line);
+    background: linear-gradient(
+        90deg,
+        var(--y114-green),
+        transparent
+    );
+}
+
+/* =========================================
+   11. TITULOS DE NOTICIAS
+   MAXIMO DOS LINEAS
+========================================= */
+
+.yato114-article-title {
+    display: block;
+    flex-shrink: 0;
+    font-family: Arial, sans-serif !important;
+    font-size: var(--y114-article-size) !important;
+    font-weight: var(--y114-article-weight) !important;
+    line-height: var(--y114-article-line-height) !important;
+    height: calc(
+        var(--y114-article-size) *
+        var(--y114-article-line-height) *
+        var(--y114-article-lines)
+    );
+    margin:
+        var(--y114-title-gap)
+        0
+        var(--y114-title-gap) !important;
+    padding: 0 !important;
+    overflow: hidden;
+    color: var(--y114-title-color) !important;
+}
+
+.yato114-article-title a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--y114-article-lines);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    color: var(--y114-title-color) !important;
+    text-decoration: none !important;
+    transition: color 0.4s ease;
+}
+
+.yato114-article-title a:hover {
+    color: var(--y114-green) !important;
+}
+
+/* =========================================
+   12. BOTON LEER ARTICULO
+========================================= */
+
+.yato114-read {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 12px;
+    width: 100%;
+    height: var(--y114-read-height);
+    margin-top: auto;
+    padding: 0 15px;
+    overflow: hidden;
+    background: transparent !important;
+    color: var(--y114-green) !important;
+    font-family: Arial, sans-serif !important;
+    font-size: var(--y114-read-size);
+    font-weight: var(--y114-read-weight);
+    border:
+        var(--y114-read-border)
+        solid
+        var(--y114-green);
+    border-radius: var(--y114-read-radius);
+    transition:
+        color var(--y114-button-duration) ease;
+}
+
+/* B03: degradado completo por opacidad, sin barrido horizontal */
+
+.yato114-read::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border-radius: inherit;
+    background: linear-gradient(115deg,
+        var(--y114-button-green-1) 0%,
+        var(--y114-button-green-2) 50%,
+        var(--y114-button-green-3) 100%);
+    opacity: 0;
+    z-index: -1;
+    transition: opacity var(--y114-button-duration) ease;
+}
+
+.yato114-read span {
+    position: relative;
+    z-index: 1;
+    color: var(--y114-green) !important;
+    transition: color var(--y114-button-duration) ease;
+}
+
+.yato114-read svg {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    color: inherit !important;
+    transition: transform var(--y114-arrow-duration) ease;
+}
+.yato114-card:hover .yato114-read::before,
+
+.yato114-card:focus-within .yato114-read::before {
+    opacity: 1;
+}
+.yato114-card:hover .yato114-read,
+.yato114-card:focus-within .yato114-read,
+.yato114-card:hover .yato114-read span,
+
+.yato114-card:focus-within .yato114-read span {
+    color: #ffffff !important;
+}
+.yato114-card:hover .yato114-read svg,
+
+.yato114-card:focus-within .yato114-read svg {
+    transform: translate(3px, -2px);
+}
+
+/* =========================================
+   13. ACCESIBILIDAD
+========================================= */
+
+.yato114-section a:focus-visible {
+    outline: 2px solid var(--y114-green-dark);
+    outline-offset: 4px;
+}
+
+/* =========================================
+   14. COMPUTADORAS MEDIANAS
+========================================= */
+@media (max-width: 1200px) {
+    .yato114-section {
+        --y114-photo-height: 230px;
+        --y114-article-size: 18px;
+        --y114-content-padding: 12px;
+        --y114-content-margin: 7px;
+        --y114-day-size: 30px;
+        --y114-date-size: 13px;
+        --y114-date-gap: 9px;
+        --y114-gap: 18px;
+    }
+}
+
+/* =========================================
+   15. TABLETS
+========================================= */
+@media (max-width: 1023px) {
+    .yato114-section {
+        --y114-heading-size: 30px;
+
+        --y114-photo-height: 210px;
+        --y114-article-size: 18px;
+        --y114-header-gap: 25px;
+        --y114-gap: 22px;
+    }
+    .yato114-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+    .yato114-count-1 {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+    .yato114-count-3 .yato114-card:last-child {
+        grid-column: 1 / -1;
+        width: calc((100% - var(--y114-gap)) / 2);
+        justify-self: center;
+    }
+}
+
+/* =========================================
+   16. CELULARES
+========================================= */
+@media (max-width: 767px) {
+    .yato114-section {
+        width: 100%;
+        max-width: 100% !important;
+        left: auto;
+        transform: none;
+        --y114-padding-top: 25px;
+        --y114-padding-bottom: 25px;
+        --y114-padding-side: 20px;
+        --y114-heading-size: 28px;
+
+        --y114-header-gap: 24px;
+        --y114-gap: 25px;
+        --y114-photo-height: 220px;
+        --y114-photo-cut: 28px;
+        --y114-overlap: 30px;
+        --y114-content-margin: 7px;
+        --y114-content-padding: 14px;
+        --y114-content-bottom: 16px;
+        --y114-day-size: 29px;
+        --y114-date-size: 13px;
+        --y114-date-gap: 10px;
+        --y114-article-size: 18px;
+        --y114-title-gap: 15px;
+        --y114-read-height: 42px;
+        --y114-read-size: 14px;
+        --y114-all-width: 110px;
+        --y114-all-height: 38px;
+        --y114-all-size: 13px;
+        --y114-all-cut: 11px;
+        --y114-corner-size: 27px;
+    }
+    .yato114-header {
+        gap: 12px;
+    }
+    .yato114-grid {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+    .yato114-count-3 .yato114-card:last-child {
+        grid-column: auto;
+        width: 100%;
+    }
+    .yato114-view-all {
+        gap: 9px;
+        padding: 0 10px;
+    }
+    .yato114-view-all svg {
+        width: 15px;
+        height: 15px;
+    }
+}
+
+/* =========================================
+   17. CELULARES PEQUENOS
+========================================= */
+@media (max-width: 380px) {
+    .yato114-section {
+        --y114-padding-side: 15px;
+        --y114-heading-size: 22px;
+
+        --y114-photo-height: 195px;
+        --y114-day-size: 27px;
+        --y114-date-size: 12px;
+        --y114-all-width: 100px;
+        --y114-all-size: 12px;
+    }
+}
+
+/* =========================================
+   18. MOVIMIENTO REDUCIDO
+========================================= */
+@media (prefers-reduced-motion: reduce) {
+    .yato114-section *,
+    .yato114-section *::before,
+    .yato114-section *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* 116-04 C06.6 — Encabezado editorial */
+.yato114-recent {
+    color: #16803d !important;
+    font: inherit !important;
+}
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .yato114-recent {
+        background: linear-gradient(80deg, #35b762 20%, #16803d 40%, #56ca7e 50%, #16803d 60%, #35b762 80%);
+        background-size: 300% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: yato114RecentShine 3.5s linear infinite;
+    }
+}
+@keyframes yato114RecentShine {
+    from { background-position: 100% 50%; }
+    to { background-position: 0% 50%; }
+}
+/* A02.6 — Pulso premium exterior */
+.yato114-premium-pulse {
+    --pulse-duration: 1s;
+    --pulse-intensity: .90;
+    --pulse-scale-x: 1.195;
+    --pulse-scale-y: 1.65;
+    --pulse-border: 2px;
+    --pulse-glow: 4.2px;
+    position: relative;
+    isolation: isolate;
+    flex-shrink: 0;
+    display: flex;
+    width: var(--y114-all-width);
+    height: var(--y114-all-height);
+    overflow: visible;
+    filter: drop-shadow(0 0 var(--pulse-glow) rgba(22,128,61,.35));
+}
+.yato114-wave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: -1;
+    animation: yato114PremiumPulse var(--pulse-duration) ease-out infinite;
+}
+.yato114-wave path {
+    fill: none;
+    stroke: var(--y114-green);
+    stroke-width: var(--pulse-border);
+    vector-effect: non-scaling-stroke;
+}
+.yato114-wave-2 { animation-delay: -.5s; }
+@keyframes yato114PremiumPulse {
+    from { transform: scale(1); opacity: var(--pulse-intensity); }
+    to { transform: scale(var(--pulse-scale-x), var(--pulse-scale-y)); opacity: 0; }
+}
+@media (max-width: 767px) {
+    .yato114-premium-pulse {
+        --pulse-scale-x: 1.10;
+        --pulse-scale-y: 1.45;
+        --pulse-border: 1.5px;
+        --pulse-glow: 3px;
+    }
+    .yato114-header { padding-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .yato114-wave { display: none; }
+    .yato114-recent { animation: none !important; }
+}
+
 </style>
