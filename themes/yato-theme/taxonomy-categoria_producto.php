@@ -395,4 +395,6 @@ $category_image = get_field('imagen', 'categoria_producto_' . $current_category-
     }
 </style>
 
+<?php if ($is_repuestos) get_template_part('template-parts/repuesto-lightbox'); ?>
+
 <?php get_footer(); ?>
