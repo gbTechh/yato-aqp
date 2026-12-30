@@ -98,10 +98,14 @@ document.addEventListener('DOMContentLoaded', function () {
         let startX = 0;
         let startPosition = 0;
         let pointerId = null;
-        let lastTime = performance.now();
+        let lastTime = 0;
+        let frame = 0;
+        let width = (track.scrollWidth + 16) / 2;
+        let inView = !('IntersectionObserver' in window);
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         function loopWidth() {
-            return (track.scrollWidth + 16) / 2;
+            return width;
         }
 
         function render() {
@@ -118,20 +122,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function animate(time) {
 
-            const delta = Math.min(time - lastTime, 50);
+            frame = 0;
+            const delta = lastTime ? Math.min(time - lastTime, 50) : 0;
             lastTime = time;
 
             if (!dragging && !document.hidden &&
-                !window.matchMedia(
-                    '(prefers-reduced-motion: reduce)'
-                ).matches) {
+                !motion.matches) {
 
                 position += loopWidth() * delta / 70000;
 
                 render();
             }
 
-            requestAnimationFrame(animate);
+            if (inView && !document.hidden && !motion.matches) frame = requestAnimationFrame(animate);
         }
 
         container.addEventListener('pointerdown', function (e) {
@@ -172,9 +175,29 @@ document.addEventListener('DOMContentLoaded', function () {
         container.addEventListener('pointercancel', stopDrag);
         container.addEventListener('lostpointercapture', stopDrag);
 
-        window.addEventListener('resize', render);
-
-        requestAnimationFrame(animate);
+        function sync() {
+            if (frame) cancelAnimationFrame(frame);
+            frame = 0;
+            lastTime = 0;
+            if (inView && !document.hidden && !motion.matches) frame = requestAnimationFrame(animate);
+        }
+        function resize() {
+            const previous = width;
+            width = (track.scrollWidth + 16) / 2;
+            if (previous > 0) position *= width / previous;
+            render();
+        }
+        window.addEventListener('resize', resize);
+        if ('ResizeObserver' in window) new ResizeObserver(resize).observe(track);
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+                inView = entries[0].isIntersecting;
+                sync();
+            }).observe(container);
+        }
+        document.addEventListener('visibilitychange', sync);
+        if (motion.addEventListener) motion.addEventListener('change', sync);
+        sync();
 
     });
 

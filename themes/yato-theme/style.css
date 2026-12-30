@@ -4217,3 +4217,26 @@ a:hover {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+/* =========================================
+   VIDEO DEL PROCESO - FORMATO AUTOMÁTICO
+========================================= */
+
+.sticky-video-container .aspect-video:has(video) {
+    aspect-ratio: auto !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    background: transparent !important;
+}
+
+.sticky-video-container video {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 650px !important;
+    object-fit: contain !important;
+    margin: 0 auto !important;
+    border-radius: 8px;
+}

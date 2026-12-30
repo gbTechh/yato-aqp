@@ -1,4 +1,4 @@
-<section class="py-16 hd:py-24 relative"
+<section class="py-16 hd:py-24 relative yato-home-repuestos"
          style="background: #ffffff;">
 
     <div class="max-w-7xl mx-auto px-4 relative z-10">
@@ -9,17 +9,11 @@
 
     <div class="yato75d-exhibit">
 
-        <div class="yato75d-bars" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
 
         <div class="yato75d-copy">
 
             <h2>Explora nuestros repuestos</h2>
 
-            <p>Soluciones para maquinaria agrícola.</p>
 
         </div>
 
@@ -28,13 +22,14 @@
 </div>
 
 <style>
+.yato-home-repuestos, .yato-home-repuestos * { font-family: Outfit, sans-serif !important; }
 
 /* CONFIGURACIÓN DEL DISEÑO 75-D */
 
 .yato75d-heading {
     --yato75d-green: #16803d;
     --yato75d-title-size: 36px;
-    --yato75d-title-weight: 700;
+    --yato75d-title-weight: 400;
     --yato75d-subtitle-size: 16px;
     --yato75d-bar-height: 45px;
     --yato75d-bar-width: 15px;
@@ -51,7 +46,7 @@
     width: 100%;
     margin-bottom: 10px;
     padding: 15px 0 5px;
-    font-family: Arial, sans-serif;
+    font-family: Outfit, sans-serif;
 }
 
 /* DISTRIBUCIÓN DEL ENCABEZADO */
@@ -123,16 +118,16 @@
 /* LÍNEA VERTICAL Y TEXTOS */
 
 .yato75d-copy {
-    border-left: var(--yato75d-separator) solid #b9d7c1;
-    padding-left: 13px;
-    text-align: left;
+    border-left: 0;
+    padding-left: 0;
+    text-align: center;
     min-width: 0;
 }
 
 /* TÍTULO PRINCIPAL */
 
 .yato75d-copy h2 {
-    font-family: Arial, sans-serif !important;
+    font-family: Outfit, sans-serif !important;
     font-size: var(--yato75d-title-size) !important;
     font-weight: var(--yato75d-title-weight) !important;
     line-height: 1.15 !important;
@@ -145,7 +140,7 @@
 /* SUBTÍTULO */
 
 .yato75d-copy p {
-    font-family: Arial, sans-serif !important;
+    font-family: Outfit, sans-serif !important;
     font-size: var(--yato75d-subtitle-size) !important;
     font-weight: 400 !important;
     line-height: 1.4;
@@ -180,7 +175,7 @@
     }
 
     .yato75d-copy {
-        padding-left: 10px;
+        padding-left: 0;
     }
 
 }

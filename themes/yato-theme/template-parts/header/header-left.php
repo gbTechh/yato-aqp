@@ -1,3 +1,12 @@
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+    #desktop-menu a,
+    #mobile-menu nav a {
+        font-family: 'Outfit', sans-serif !important;
+        font-size: 19px !important;
+		font-weight: 400 !important;
+    }
+</style>
 <div class="w-full flex justify-between items-center bg-white h-24 container">
     <!-- Logo -->
     <div class="logo-container flex-1 flex items-center max-w-[150px] mr-10 justify-center">

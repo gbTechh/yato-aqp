@@ -103,7 +103,6 @@
 
                     <span class="yato111-chapter-copy">
                         <span class="yato111-name">El terreno</span>
-                        <span class="yato111-sub">El desafío</span>
                     </span>
 
                 </span>
@@ -126,7 +125,6 @@
 
                     <span class="yato111-chapter-copy">
                         <span class="yato111-name">La precisión</span>
-                        <span class="yato111-sub">La solución</span>
                     </span>
 
                 </span>
@@ -149,7 +147,6 @@
 
                     <span class="yato111-chapter-copy">
                         <span class="yato111-name">El rendimiento</span>
-                        <span class="yato111-sub">En acción</span>
                     </span>
 
                 </span>
@@ -329,10 +326,10 @@
     line-height: 1 !important;
     letter-spacing: -2px !important;
 
-    color: transparent !important;
+    color: var(--yato-green) !important;
 
-    -webkit-text-fill-color: transparent !important;
-    -webkit-text-stroke: 1px var(--yato-green) !important;
+    -webkit-text-fill-color: var(--yato-green) !important;
+    -webkit-text-stroke: 0 !important;
 }
 
 /* Etiqueta del capítulo */
@@ -490,7 +487,7 @@
 .yato111-section .yato111-name {
     display: block;
 
-    font-size: var(--yato-chapter-title) !important;
+    font-size: calc(var(--yato-chapter-title) + 2px) !important;
     font-weight: 600 !important;
     line-height: 1.3 !important;
 

@@ -687,3 +687,127 @@ function my_acf_json_load_point($paths)
     $paths[] = get_template_directory() . '/acf-json';
     return $paths;
 }
+
+// YATO: centralizar Noticias en la lista de Paginas.
+add_filter('page_row_actions', function ($actions, $post) {
+    if ((int) $post->ID !== (int) get_option('page_for_posts')) {
+        return $actions;
+    }
+    if (current_user_can('edit_post', $post->ID)) {
+        $actions['edit'] = '<a href="' . esc_url(get_edit_post_link($post->ID, 'raw')) . '">Configuración de Noticias</a>';
+    }
+    $type = get_post_type_object('post');
+    if ($type && current_user_can($type->cap->edit_posts)) {
+        $actions['yato_news_list'] = '<a href="' . esc_url(admin_url('edit.php?post_type=post')) . '">Administrar noticias</a>';
+    }
+    if ($type && current_user_can($type->cap->create_posts)) {
+        $actions['yato_news_add'] = '<a href="' . esc_url(admin_url('post-new.php?post_type=post')) . '">Añadir noticia</a>';
+    }
+    return $actions;
+}, 20, 2);
+
+// Mostrar los accesos de Noticias sin necesidad de pasar el cursor.
+add_action('admin_head-edit.php', function () {
+    $screen = get_current_screen();
+    $id = (int) get_option('page_for_posts');
+    if ($screen && $screen->post_type === 'page' && $id) {
+        echo '<style>#post-' . $id . ' .row-actions{position:static!important;}</style>';
+    }
+});
+
+// YATO: gestor de noticias dentro del editor de la pagina de entradas.
+add_action('add_meta_boxes_page', function ($post) {
+    if ((int) $post->ID !== (int) get_option('page_for_posts')) return;
+    $type = get_post_type_object('post');
+    if (!$type || !current_user_can($type->cap->edit_posts)) return;
+    add_meta_box('yato-news-manager', 'Administración de noticias', function () use ($type) {
+        echo '<p>';
+        if (current_user_can($type->cap->create_posts)) {
+            echo '<a class="button button-primary" href="' . esc_url(admin_url('post-new.php')) . '">Añadir noticia</a> ';
+        }
+        echo '<a class="button" href="' . esc_url(admin_url('edit.php?post_type=post')) . '">Todas las noticias / gestión completa</a> ';
+        foreach (array('category' => 'Categorías', 'post_tag' => 'Etiquetas') as $taxonomy => $label) {
+            $tax = get_taxonomy($taxonomy);
+            if ($tax && current_user_can($tax->cap->manage_terms)) {
+                echo '<a class="button" href="' . esc_url(admin_url('edit-tags.php?taxonomy=' . $taxonomy . '&post_type=post')) . '">' . esc_html($label) . '</a> ';
+            }
+        }
+        echo '</p>';
+        $query = new WP_Query(array(
+            'post_type' => 'post',
+            'post_status' => array('publish', 'draft', 'pending', 'future', 'private'),
+            'posts_per_page' => 30,
+            'orderby' => 'date',
+            'order' => 'DESC',
+            'perm' => 'readable',
+            'no_found_rows' => true,
+        ));
+        echo '<table class="widefat striped"><thead><tr><th>Título</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody>';
+        $visible = 0;
+        foreach ($query->posts as $news) {
+            if (!current_user_can('edit_post', $news->ID)) continue;
+            $visible++;
+            $status = get_post_status_object($news->post_status);
+            echo '<tr><td><strong><a href="' . esc_url(get_edit_post_link($news->ID, 'raw')) . '">' . esc_html(get_the_title($news) ?: '(Sin título)') . '</a></strong></td>';
+            echo '<td>' . esc_html($status ? $status->label : $news->post_status) . '</td><td>' . esc_html(get_the_date('', $news)) . '</td><td>';
+            echo '<a href="' . esc_url(get_edit_post_link($news->ID, 'raw')) . '">Editar</a>';
+            if ($news->post_status === 'publish') {
+                echo ' | <a href="' . esc_url(get_permalink($news)) . '" target="_blank" rel="noopener">Ver</a>';
+            }
+            if (current_user_can('delete_post', $news->ID) && EMPTY_TRASH_DAYS) {
+                echo ' | <a style="color:#b32d2e" href="' . esc_url(get_delete_post_link($news->ID)) . '" onclick="return confirm(\'¿Enviar esta noticia a la papelera?\');">Papelera</a>';
+            }
+            echo '</td></tr>';
+        }
+        if (!$visible) echo '<tr><td colspan="4">No hay noticias disponibles.</td></tr>';
+        echo '</tbody></table><p>Se muestran hasta 30 noticias recientes. Para búsquedas, filtros, acciones masivas y papelera, utiliza Gestión completa.</p>';
+    }, 'page', 'normal', 'low');
+});
+
+// YATO: agrupar las pantallas nativas de noticias bajo Paginas.
+add_action('admin_menu', function () {
+    $id = (int) get_option('page_for_posts');
+    if (!$id || !current_user_can('edit_post', $id) || !current_user_can('edit_posts')) return;
+    remove_menu_page('edit.php');
+    add_submenu_page('edit.php?post_type=page', 'Noticias', 'Noticias', 'edit_posts', 'post.php?post=' . $id . '&action=edit');
+}, 99);
+
+add_filter('parent_file', function ($parent) {
+    $id = (int) get_option('page_for_posts');
+    $screen = get_current_screen();
+    if ($id && $screen && $screen->post_type === 'post' && current_user_can('edit_post', $id)) {
+        return 'edit.php?post_type=page';
+    }
+    return $parent;
+});
+
+add_action('admin_notices', function () {
+    $id = (int) get_option('page_for_posts');
+    $screen = get_current_screen();
+    if (!$id || !$screen || $screen->post_type !== 'post' || !current_user_can('edit_post', $id)) return;
+    echo '<div class="notice notice-info"><p><a href="' . esc_url(get_edit_post_link($id, 'raw')) . '">← Volver a Páginas / Noticias</a></p></div>';
+});
+
+// Ocultar solamente la etiqueta automatica de pagina de entradas.
+add_filter('display_post_states', function ($states, $post) {
+    if ($post->post_type === 'page' && (int) $post->ID === (int) get_option('page_for_posts')) {
+        unset($states['page_for_posts']);
+    }
+    return $states;
+}, 20, 2);
+
+// Orden corporativo fijo en el listado administrativo de paginas.
+add_action('pre_get_posts', function ($query) {
+    global $pagenow;
+    if (!is_admin() || $pagenow !== 'edit.php' || !$query->is_main_query() || $query->get('post_type') !== 'page') return;
+    $query->set('orderby', 'post__in');
+}, PHP_INT_MAX);
+add_filter('posts_orderby', function ($orderby, $query) {
+    global $pagenow, $wpdb;
+    if (!is_admin() || $pagenow !== 'edit.php' || !$query->is_main_query() || $query->get('post_type') !== 'page') return $orderby;
+    return "CASE {$wpdb->posts}.ID WHEN 10 THEN 1 WHEN 42 THEN 2 WHEN 945 THEN 3 WHEN 326 THEN 4 WHEN 128 THEN 5 WHEN 8 THEN 6 WHEN 133 THEN 7 ELSE 8 END ASC, {$wpdb->posts}.post_title ASC";
+}, PHP_INT_MAX, 2);
+
+
+
+

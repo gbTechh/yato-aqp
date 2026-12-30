@@ -75,7 +75,7 @@ $default_image = get_template_directory_uri()
             }
 
             $category_name = preg_replace(
-                '/^repuestos\s+para\s+/iu',
+                '/^repuestos\s+(?:para|de)\s+/iu',
                 '',
                 $subcategory->name
             );
@@ -773,6 +773,8 @@ $default_image = get_template_directory_uri()
 
                 let current = Math.min(2, total - 1);
                 let last = Date.now();
+                let dragFrame = 0;
+                let pendingOffset = 0;
 
                 let startX = null;
                 let startY = 0;
@@ -1053,7 +1055,13 @@ $default_image = get_template_directory_uri()
                        ? distance
                        : Math.max(-1.2, Math.min(1.2, distance));
 
-                        render(offset, true);
+                        pendingOffset = offset;
+                        if (!dragFrame) {
+                            dragFrame = requestAnimationFrame(() => {
+                                dragFrame = 0;
+                                if (dragged && startX !== null) render(pendingOffset, true);
+                            });
+                        }
 
                     }
 
@@ -1066,6 +1074,11 @@ $default_image = get_template_directory_uri()
                         event.pointerId !== pointerId
                     ) return;
 
+                    if (dragFrame) {
+                        cancelAnimationFrame(dragFrame);
+                        dragFrame = 0;
+                        if (dragged) render(pendingOffset, true);
+                    }
                     const wasDragged = dragged;
 
                     const threshold = Math.min(
@@ -1180,20 +1193,30 @@ const direction =
 
                 if (!reducedMotion && total > 1) {
 
-                    setInterval(() => {
-
-                        if (
-    startX === null &&
-    !document.hidden &&
-    !root.querySelector(':focus-visible') &&
-    Date.now() - last >= AUTOPLAY
-) {
-
-    move(1);
-
-}
-
-                    }, 200);
+                    let inView = !('IntersectionObserver' in window);
+                    let timer = null;
+                    function syncAutoplay() {
+                        if (timer !== null) clearInterval(timer);
+                        timer = null;
+                        if (!inView || document.hidden) return;
+                        last = Date.now();
+                        timer = setInterval(() => {
+                            if (startX === null && !document.hidden && inView &&
+                                !root.querySelector(':focus-visible') &&
+                                Date.now() - last >= AUTOPLAY) move(1);
+                        }, 200);
+                    }
+                    if ('IntersectionObserver' in window) {
+                        new IntersectionObserver(entries => {
+                            const visible = entries[0].isIntersecting;
+                            if (visible !== inView) {
+                                inView = visible;
+                                syncAutoplay();
+                            }
+                        }, { threshold: 0 }).observe(stage);
+                    }
+                    document.addEventListener('visibilitychange', syncAutoplay);
+                    syncAutoplay();
 
                 }
 

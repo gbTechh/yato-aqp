@@ -9,6 +9,42 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&display=swap" rel="stylesheet">
 
   <?php wp_head(); ?>
+  <style>
+/* YATO - ENCABEZADO INTELIGENTE */
+
+.main-header.yato-smart-header {
+    position: sticky !important;
+    top: var(--yato-admin-offset, 0px) !important;
+    z-index: 100;
+    background: #ffffff !important;
+
+    transition: top 0.35s ease,
+                box-shadow 0.35s ease !important;
+}
+
+/* Ocultar encabezado al bajar */
+
+.main-header.yato-smart-header.yato-header-hidden {
+    top: calc(
+        var(--yato-admin-offset, 0px) -
+        var(--yato-header-height, 120px)
+    ) !important;
+}
+
+/* Sombra cuando aparece durante el scroll */
+
+.main-header.yato-smart-header.yato-header-scrolled {
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
+}
+
+/* Accesibilidad */
+
+@media (prefers-reduced-motion: reduce) {
+    .main-header.yato-smart-header {
+        transition: none !important;
+    }
+}
+  </style>
 </head>
 
 <body class="min-h-screen">
