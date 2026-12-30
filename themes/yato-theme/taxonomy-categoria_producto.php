@@ -150,9 +150,19 @@ $category_image = get_field('imagen', 'categoria_producto_' . $current_category-
             <!-- Contenido de productos -->
             <div class="w-full">
                 <?php
+                // Scroll infinito: 12 productos al entrar y luego de 9 en 9.
+                // assets/js/repuestos-cards.js pide las tandas siguientes con ?desde=N
+                $por_carga = 9;
+                $desde = isset($_GET['desde']) ? absint($_GET['desde']) : 0;
+                $cantidad = $desde > 0 ? $por_carga : 12;
+
                 // Obtener productos de esta categoría
                 $args = array(
                     'post_type' => 'producto',
+                    'posts_per_page' => $cantidad,
+                    'offset' => $desde,
+                    // El ID desempata fechas iguales: así ninguna tanda repite ni salta productos
+                    'orderby' => array('date' => 'DESC', 'ID' => 'DESC'),
                     'tax_query' => array(
                         array(
                             'taxonomy' => 'categoria_producto',
@@ -164,6 +174,8 @@ $category_image = get_field('imagen', 'categoria_producto_' . $current_category-
                 );
 
                 $query = new WP_Query($args);
+                $siguiente = $desde + $query->post_count;
+                $hay_mas = $siguiente < (int) $query->found_posts;
 
                 // Página de repuestos: la categoría general "Repuestos" o cualquier subcategoría ("Repuestos para X")
                 $is_repuestos = ($current_category->slug === 'repuestos' || $current_category->parent !== 0);
@@ -183,7 +195,7 @@ $category_image = get_field('imagen', 'categoria_producto_' . $current_category-
                             <div class="w-1 h-8 bg-gradient-to-b from-green-600 to-emerald-600 rounded-full"></div>
                             <?php echo esc_html($current_category->name); ?> disponibles
                         </h2>
-                        <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-6" data-productos-grid>
                             <?php while ($query->have_posts()) : $query->the_post();
                                 if ($is_repuestos) {
                                     get_template_part('template-parts/repuesto-card', null, array(
@@ -257,6 +269,11 @@ $category_image = get_field('imagen', 'categoria_producto_' . $current_category-
                                 </article>
                             <?php endwhile; ?>
                         </div>
+                        <?php if ($hay_mas) : ?>
+                            <div class="productos-mas" data-productos-mas aria-live="polite">
+                                <a href="<?php echo esc_url(add_query_arg('desde', $siguiente, get_term_link($current_category))); ?>" rel="nofollow">Ver más</a>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <?php // Si hay subcategorías, mostrar cards de subcategorías
@@ -340,6 +357,22 @@ $category_image = get_field('imagen', 'categoria_producto_' . $current_category-
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
+    }
+
+    .productos-mas {
+        display: flex;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+
+    .productos-mas a {
+        color: #16A34A;
+        font-weight: 600;
+    }
+
+    .productos-mas.is-loading a {
+        pointer-events: none;
+        opacity: .6;
     }
 
     .repuesto-card-slider .repuesto-card-pagination {

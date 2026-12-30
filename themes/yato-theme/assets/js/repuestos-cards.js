@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
   var lightbox = initLightbox();
 
-  document.querySelectorAll('.repuesto-card').forEach(function (card, i) {
+  function initCard(card, i) {
     var sliderEl = card.querySelector('.repuesto-card-slider');
 
     // Fotos de la card (sin los duplicados que crea el loop de Swiper)
@@ -53,8 +53,79 @@ document.addEventListener('DOMContentLoaded', function () {
         swiper.slideNext();
       });
     }
-  });
+  }
+
+  document.querySelectorAll('.repuesto-card').forEach(initCard);
+  initScrollInfinito(initCard);
 });
+
+/* =========================================================
+   Scroll infinito: al acercarse al final pide la siguiente tanda.
+   Si falla la red, queda el enlace para reintentar con un clic.
+   ========================================================= */
+function initScrollInfinito(initCard) {
+  var grid = document.querySelector('[data-productos-grid]');
+  var mas = document.querySelector('[data-productos-mas]');
+  if (!grid || !mas) return;
+
+  var link = mas.querySelector('a');
+  var cargando = false;
+  var observer = null;
+
+  function cargar() {
+    if (cargando) return;
+    cargando = true;
+    mas.classList.add('is-loading');
+    link.textContent = 'Cargando...';
+    if (observer) observer.unobserve(mas);
+
+    fetch(link.href)
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var nuevas = doc.querySelectorAll('[data-productos-grid] > article');
+        var siguiente = doc.querySelector('[data-productos-mas] a');
+        var antes = grid.children.length;
+
+        nuevas.forEach(function (card) {
+          grid.insertAdjacentHTML('beforeend', card.outerHTML);
+        });
+        Array.prototype.slice.call(grid.children, antes).forEach(function (card, i) {
+          if (card.classList.contains('repuesto-card')) initCard(card, antes + i);
+        });
+
+        cargando = false;
+        if (!siguiente || !nuevas.length) {
+          mas.remove();
+          return;
+        }
+        link.href = siguiente.href;
+        link.textContent = 'Ver más';
+        mas.classList.remove('is-loading');
+        if (observer) observer.observe(mas); // vuelve a comprobar si sigue a la vista
+      })
+      .catch(function () {
+        cargando = false;
+        mas.classList.remove('is-loading');
+        link.textContent = 'No se pudo cargar. Reintentar';
+      });
+  }
+
+  link.addEventListener('click', function (e) {
+    e.preventDefault();
+    cargar();
+  });
+
+  if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver(function (entries) {
+      if (entries.some(function (en) { return en.isIntersecting; })) cargar();
+    }, { rootMargin: '200px' });
+    observer.observe(mas);
+  }
+}
 
 /* =========================================================
    Modal con zoom para las fotos de los repuestos
